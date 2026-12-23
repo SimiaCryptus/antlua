@@ -1,0 +1,16 @@
+[package]
+name = "antlua-query"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+antlua-core = { path = "../antlua-core" }
+regex.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+antlua-antlr = { path = "../antlua-antlr" }

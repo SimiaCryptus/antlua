@@ -1,0 +1,13 @@
+[package]
+name = "antlua-antlr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+antlua-core = { path = "../antlua-core" }
+serde.workspace = true
+thiserror.workspace = true

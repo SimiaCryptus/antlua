@@ -1,0 +1,19 @@
+[package]
+name = "antlua-lua"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+antlua-antlr = { path = "../antlua-antlr" }
+antlua-core = { path = "../antlua-core" }
+antlua-edit = { path = "../antlua-edit" }
+antlua-query = { path = "../antlua-query" }
+piccolo.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,25 @@
+[package]
+name = "antlua-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[dependencies]
+antlua-antlr = { path = "../antlua-antlr" }
+antlua-core = { path = "../antlua-core" }
+antlua-lua = { path = "../antlua-lua" }
+antlua-query = { path = "../antlua-query" }
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.2", features = ["custom"] }
+getrandom_04 = { package = "getrandom", version = "0.4" }
