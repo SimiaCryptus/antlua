@@ -65,7 +65,19 @@ export function CodeEditor({
     });
 
     editorRef.current = editor;
+
+    const el = containerRef.current;
+    const triggerLayout = () => {
+      requestAnimationFrame(() => editor.layout());
+    };
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(triggerLayout) : null;
+    ro?.observe(el);
+    const panelEl = el.closest('.panel');
+    panelEl?.addEventListener('panelshow', triggerLayout);
+
     return () => {
+      panelEl?.removeEventListener('panelshow', triggerLayout);
+      ro?.disconnect();
       sub.dispose();
       editor.dispose();
       editorRef.current = null;
@@ -97,5 +109,5 @@ export function CodeEditor({
     }
   }, [highlightLine]);
 
-  return <div ref={containerRef} className="h-full w-full" />;
+  return <div ref={containerRef} className="code-editor-host h-full w-full min-h-0 min-w-0" />;
 }
