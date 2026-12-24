@@ -45,6 +45,14 @@ aws s3 cp install.sh "s3://${S3_BUCKET}/install.sh" \
   --content-type "text/x-shellscript; charset=utf-8" \
   --cache-control "no-cache"
 
+for md_file in dist/*.md; do
+  if [[ -f "$md_file" ]]; then
+    aws s3 cp "$md_file" "s3://${S3_BUCKET}/$(basename "$md_file")" \
+      --content-type "text/markdown; charset=utf-8" \
+      --cache-control "no-cache"
+  fi
+done
+
 if [[ -d dist/assets ]]; then
   aws s3 sync dist/assets "s3://${S3_BUCKET}/assets" \
     --cache-control "public,max-age=31536000,immutable"
@@ -55,6 +63,7 @@ aws s3 sync dist "s3://${S3_BUCKET}" \
   --exclude "assets/*" \
   --exclude "antlua.wasm" \
   --exclude "install.sh" \
+  --exclude "*.md" \
   --cache-control "no-cache"
 
 if [[ -n "$CLOUDFRONT_DISTRIBUTION_ID" ]]; then

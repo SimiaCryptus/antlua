@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,6 +17,7 @@ const steps = [
   },
   { name: 'rust-test', cmd: 'cargo', argv: ['test', '--workspace'] },
   { name: 'wasm-build', cmd: 'node', argv: ['scripts/build-wasm.mjs'] },
+  { name: 'docs-render', cmd: 'node', argv: ['scripts/docs-render.mjs'] },
   { name: 'web-typecheck', cmd: 'npm', argv: ['run', 'typecheck'] },
   { name: 'wasm-parity-test', cmd: 'npm', argv: ['run', 'test'] },
   { name: 'web-build-pwa', cmd: 'npm', argv: ['run', 'build'] },
@@ -28,9 +29,14 @@ const steps = [
     env: { ...process.env, ANTLUA_DIST_DIR: resolve(root, 'dist-server') },
   },
   {
-    name: 'cli-smoke',
+    name: 'cli-smoke-describe',
     cmd: resolve(root, 'target', 'release', 'antlua'),
     argv: ['describe', '-g', 'minijs', '--json'],
+  },
+  {
+    name: 'cli-smoke-prompt',
+    cmd: resolve(root, 'target', 'release', 'antlua'),
+    argv: ['prompt'],
   },
   { name: 'shell-syntax', cmd: 'bash', argv: ['-n', 'validate.sh', 'fixup.sh', 'deploy.sh'] },
   { name: 'install-syntax', cmd: 'sh', argv: ['-n', 'install.sh'] },
@@ -65,4 +71,17 @@ console.log('\n=== Check Summary ===');
 for (const r of results) {
   console.log(`  ${r.ok ? 'PASS' : 'FAIL'}  ${r.name} (${r.ms}ms)`);
 }
+
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const lines = [
+    '## AntLua Quality Gate Summary',
+    '',
+    '| Step | Status | Duration |',
+    '| :--- | :---: | ---: |',
+    ...results.map((r) => `| \`${r.name}\` | ${r.ok ? '✅ PASS' : '❌ FAIL'} | ${r.ms}ms |`),
+    '',
+  ];
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n'));
+}
+
 process.exit(failed ? 1 : 0);

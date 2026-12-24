@@ -79,7 +79,9 @@ fn mime_for(path: &Path) -> &'static str {
         "wasm" => "application/wasm",
         "woff2" => "font/woff2",
         "ttf" => "font/ttf",
-        "txt" | "md" => "text/plain; charset=utf-8",
+        "txt" => "text/plain; charset=utf-8",
+        "md" => "text/markdown; charset=utf-8",
+        "sh" => "text/x-shellscript; charset=utf-8",
         _ => "application/octet-stream",
     }
 }

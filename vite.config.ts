@@ -1,11 +1,40 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { getAllDocAssets, getDocAsset } from './scripts/docs-render.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+function antluaDocsPlugin(): Plugin {
+  return {
+    name: 'antlua-docs',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const cleanUrl = (req.url ?? '').split('?')[0].replace(/^\/+/, '');
+        const asset = getDocAsset(cleanUrl);
+        if (asset) {
+          res.statusCode = 200;
+          res.setHeader('Content-Type', asset.contentType);
+          res.end(asset.source);
+          return;
+        }
+        next();
+      });
+    },
+    generateBundle() {
+      for (const asset of getAllDocAssets()) {
+        this.emitFile({
+          type: 'asset',
+          fileName: asset.fileName,
+          source: asset.source,
+        });
+      }
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const isServer = mode === 'server';
@@ -24,6 +53,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      antluaDocsPlugin(),
       !isServer &&
         VitePWA({
           registerType: 'autoUpdate',
@@ -45,9 +75,9 @@ export default defineConfig(({ mode }) => {
             ],
           },
           workbox: {
-            globPatterns: ['**/*.{js,css,html,svg,png,wasm}'],
+            globPatterns: ['**/*.{js,css,html,svg,png,wasm,md}'],
             globIgnores: ['demos/**'],
-            navigateFallbackDenylist: [/^\/demos\//, /^\/api\//],
+            navigateFallbackDenylist: [/^\/demos\//, /^\/api\//, /\.md$/, /\.sh$/],
             maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
           },
         }),

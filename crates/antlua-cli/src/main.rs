@@ -109,6 +109,8 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
+    /// Print a compact LLM/agent onboarding cheatsheet (CLI, query DSL, Lua 5.4 API, MCP)
+    Prompt,
     /// Launch local Axum HTTP studio server with embedded web UI
     Serve {
         #[arg(long, default_value = "127.0.0.1")]
@@ -186,6 +188,10 @@ async fn run(cli: Cli) -> Result<ExitCode> {
                     println!("{:<10} {} ({})", b.id, b.title, b.grammar_name);
                 }
             }
+            Ok(ExitCode::SUCCESS)
+        }
+        Commands::Prompt => {
+            print!("{AGENT_PROMPT_CHEATSHEET}");
             Ok(ExitCode::SUCCESS)
         }
         Commands::Describe {
@@ -361,3 +367,31 @@ async fn run(cli: Cli) -> Result<ExitCode> {
         }
     }
 }
+
+const AGENT_PROMPT_CHEATSHEET: &str = r#"# AntLua Agent Cheatsheet
+Pipeline: Input -> ANTLR4 (.g4) -> Lossless CST -> Sandboxed Lua 5.4 -> Structured Output & Validated Edits
+Docs: https://antlua.cognotik.com/onboarding.md | https://antlua.cognotik.com/cli.md
+
+## CLI Loop (stdout = data, stderr = logs; exit 0=ok, 1=domain/check fail, 2=usage/io error)
+  antlua describe -g <file.g4|minijs|expr|json|sql|graphql> [--json]
+  antlua parse    -g <grammar> [-r <rule>] [--format tree|sexpr|json] [--strict] [file|-]
+  antlua query    -g <grammar> -q '<sexpr>' [--json] [file|-]
+  antlua run      -g <grammar> (-s <file.lua> | -e '<lua>') [--diff|--json|--in-place|--check] [--validate-reparse] [file|-]
+  antlua serve    [--host 127.0.0.1] [--port 7895] [--workspace .]
+  antlua mcp      [--workspace .] [--max-fuel 20000000]
+
+## S-Expression Query Syntax
+  (ruleName field: (TOKEN) @cap (#eq? @cap "lit") (#not-eq? @cap "x") (#match? @cap "^re$") (#not-match? @cap "re") (#has-child? @cap "childType"))
+  Wildcard: _  |  Alt label: (AltLabel) or (rule#AltLabel)  |  Comments: ; ...
+
+## Sandboxed Lua 5.4 Prelude (no os/io/debug/package/network; fuel & memory metered)
+  grammar:describe() | grammar:rule(name)
+  tree:root() | tree:source() | tree:diagnostics() | tree:query(pat [, cb]) | tree:walk(fn | { enter, leave, [type]=fn })
+  node:id() :type() :field_name() :text() :span() :parent() :children() :child(i) :field(name) :fields(name) :trivia()
+  edits:replace(node, text) | edits:insert_before(node, text) | edits:insert_after(node, text) | edits:delete(node)
+  rewrite { query = "...", where = fn(m), target = "cap", replace = str | fn(m) }
+  emit(val) | log(msg) | re.match(pat, s) | re.find_all(pat, s) | json.encode(v) | json.decode(s) | tonumber(v [, base])
+
+## MCP Tools (antlua mcp --workspace .)
+  antlua_describe_grammar | antlua_parse_sample | antlua_query_repo | antlua_run_lua | antlua_save_tool
+"#;

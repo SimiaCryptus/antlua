@@ -84,6 +84,80 @@ body,
   gap: 6px;
 }
 
+.docs-menu {
+  position: relative;
+}
+
+.docs-menu summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.docs-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.docs-menu summary::after {
+  content: '▾';
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.docs-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 1000;
+  min-width: 215px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  box-shadow: var(--float-shadow);
+  animation: menu-pop 0.15s var(--ease);
+}
+
+.docs-dropdown a {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.docs-dropdown a:hover,
+.docs-dropdown a:focus-visible {
+  background: var(--color-brand-soft);
+  color: #ffffff;
+  outline: none;
+}
+
+.docs-dropdown a.docs-raw-link {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.docs-dropdown a.docs-raw-link:hover,
+.docs-dropdown a.docs-raw-link:focus-visible {
+  color: #ffffff;
+}
+
+.docs-dropdown hr {
+  margin: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
 /* ============================================================================
    Desk, Docks & Splitters
    ========================================================================== */

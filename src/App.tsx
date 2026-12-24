@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BookOpen,
   CheckCircle2,
   Cpu,
+  Download,
   FileCode2,
   GitCompare,
   Info,
@@ -13,9 +15,12 @@ import {
   TreePine,
   XCircle,
 } from 'lucide-react';
+import { AboutModal } from './components/AboutModal';
+import { CliAgentModal } from './components/CliAgentModal';
 import { CodeEditor } from './components/CodeEditor';
 import { PanelTabs } from './components/PanelTabs';
 import { ParseTreeView } from './components/ParseTreeView';
+import { createLogger } from './logger';
 import { Workspace } from './workspace/Workspace';
 import type { PanelDefinition } from './workspace/types';
 import { createEngineClient } from './engine/client';
@@ -28,6 +33,13 @@ import type {
   QueryResponse,
   RunReport,
 } from './engine/types';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+const log = createLogger('app');
 
 export default function App() {
   const [client, setClient] = useState<EngineClient | null>(null);
@@ -56,8 +68,40 @@ export default function App() {
 
   const [selectedNodeId, setSelectedNodeId] = useState<number | null>(null);
   const [highlightLine, setHighlightLine] = useState<number | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   const aboutRef = useRef<HTMLDialogElement | null>(null);
+  const cliRef = useRef<HTMLDialogElement | null>(null);
+  const docsMenuRef = useRef<HTMLDetailsElement | null>(null);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => setInstallPrompt(null);
+    const onDocClick = (e: MouseEvent) => {
+      const menu = docsMenuRef.current;
+      if (menu?.open && e.target instanceof Node && !menu.contains(e.target)) {
+        menu.open = false;
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && docsMenuRef.current?.open) {
+        docsMenuRef.current.open = false;
+      }
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
 
   const executeAll = useCallback(
     async (
@@ -101,7 +145,9 @@ export default function App() {
           }
         }
       } catch (err) {
-        setStatusError(err instanceof Error ? err.message : String(err));
+        const msg = err instanceof Error ? err.message : String(err);
+        log.error('Execution failed', { error: msg });
+        setStatusError(msg);
       } finally {
         setBusy(false);
       }
@@ -115,6 +161,7 @@ export default function App() {
       try {
         const eng = await createEngineClient();
         if (!active) return;
+        log.info('Engine initialized', { mode: eng.mode, label: eng.label });
         setClient(eng);
         const list = await eng.listBuiltins();
         if (!active) return;
@@ -138,7 +185,9 @@ export default function App() {
         }
       } catch (err) {
         if (active) {
-          setStatusError(err instanceof Error ? err.message : String(err));
+          const msg = err instanceof Error ? err.message : String(err);
+          log.error('Engine bootstrap failed', { error: msg });
+          setStatusError(msg);
         }
       }
     })();
@@ -633,6 +682,75 @@ export default function App() {
               </span>
 
               <button
+                type="button"
+                onClick={() => cliRef.current?.showModal()}
+                aria-haspopup="dialog"
+                title="Native CLI, MCP server & AI agent onboarding"
+                className="flex items-center gap-1.5 rounded border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-800"
+              >
+                <Terminal className="h-3.5 w-3.5 text-emerald-400" />
+                <span>CLI / Agent</span>
+              </button>
+
+              <details ref={docsMenuRef} className="docs-menu">
+                <summary
+                  title="Agent onboarding, CLI, model, format & security docs (HTML & raw Markdown)"
+                  className="flex items-center gap-1.5 rounded border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                >
+                  <BookOpen className="h-3.5 w-3.5 text-sky-400" />
+                  <span>Docs</span>
+                </summary>
+                <nav className="docs-dropdown" aria-label="Documentation">
+                  <a href="./onboarding.html" target="_blank" rel="noopener noreferrer">
+                    Agent Onboarding
+                  </a>
+                  <a href="./cli.html" target="_blank" rel="noopener noreferrer">
+                    CLI, HTTP &amp; MCP API
+                  </a>
+                  <a href="./model.html" target="_blank" rel="noopener noreferrer">
+                    Model &amp; Algorithm
+                  </a>
+                  <a href="./format.html" target="_blank" rel="noopener noreferrer">
+                    Formats &amp; Lua API
+                  </a>
+                  <a href="./architecture.html" target="_blank" rel="noopener noreferrer">
+                    Architecture
+                  </a>
+                  <a href="./security.html" target="_blank" rel="noopener noreferrer">
+                    Security &amp; Sandboxing
+                  </a>
+                  <hr />
+                  <a href="./onboarding.md" target="_blank" rel="noopener noreferrer" className="docs-raw-link">
+                    Raw onboarding.md ↗
+                  </a>
+                  <a href="./cli.md" target="_blank" rel="noopener noreferrer" className="docs-raw-link">
+                    Raw cli.md ↗
+                  </a>
+                  <a href="./format.md" target="_blank" rel="noopener noreferrer" className="docs-raw-link">
+                    Raw format.md ↗
+                  </a>
+                  <a href="./install.sh" download="install.sh" className="docs-raw-link">
+                    Download install.sh ⬇
+                  </a>
+                </nav>
+              </details>
+
+              {installPrompt && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void installPrompt.prompt();
+                    void installPrompt.userChoice.finally(() => setInstallPrompt(null));
+                  }}
+                  title="Install AntLua Studio as an offline app"
+                  className="flex items-center gap-1.5 rounded border border-indigo-600/70 bg-indigo-950/70 px-2.5 py-1 text-xs font-medium text-indigo-200 hover:bg-indigo-900/70"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Install</span>
+                </button>
+              )}
+
+              <button
                 ref={windowsButtonRef}
                 type="button"
                 onClick={onToggleWindowsMenu}
@@ -647,7 +765,8 @@ export default function App() {
               <a
                 href="https://tools.cognotik.com/"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                aria-label="All Cognotik Tools"
                 className="topbar-ext-link rounded border border-slate-700 px-2 py-1 text-xs text-slate-300 hover:bg-slate-800"
               >
                 Cognotik Tools ↗
@@ -667,43 +786,8 @@ export default function App() {
         )}
       />
 
-      {/* Standard About Modal */}
-      <dialog
-        ref={aboutRef}
-        aria-labelledby="about-dialog-title"
-        className="m-auto max-w-lg rounded-lg border border-slate-700 bg-slate-900 p-5 text-slate-100 backdrop:bg-black/70"
-      >
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <img src="./logo.svg" alt="AntLua" className="h-6 w-6" />
-            <h2 id="about-dialog-title" className="text-base font-semibold">
-              About AntLua
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => aboutRef.current?.close()}
-            className="rounded px-2 py-0.5 text-xs text-slate-400 hover:bg-slate-800"
-          >
-            Close
-          </button>
-        </div>
-        <div className="mt-3 space-y-2 text-xs leading-relaxed text-slate-300">
-          <p>
-            <strong>AntLua</strong> turns formal ANTLR4 (<code>.g4</code>) grammars into a universal
-            structural analysis and rewriting substrate powered by a fuel-metered{' '}
-            <strong>Lua 5.4</strong> VM (<code>piccolo</code>) compiled to both native Rust and
-            zero-glue WebAssembly.
-          </p>
-          <p>
-            Run <code>antlua serve</code> locally to unlock workspace scanning and MCP stdio agent
-            integration (<code>antlua mcp</code>).
-          </p>
-          <p className="text-slate-400">
-            Backend: <code>{client?.label ?? 'initializing'}</code> • License: MIT OR Apache-2.0
-          </p>
-        </div>
-      </dialog>
+      <CliAgentModal dialogRef={cliRef} presetId={selectedExampleId} queryText={queryText} />
+      <AboutModal dialogRef={aboutRef} backendLabel={client?.label ?? 'initializing'} />
     </>
   );
 }
