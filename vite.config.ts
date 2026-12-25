@@ -77,7 +77,7 @@ export default defineConfig(({ mode }) => {
           workbox: {
             globPatterns: ['**/*.{js,css,html,svg,png,wasm,md}'],
             globIgnores: ['demos/**'],
-            navigateFallbackDenylist: [/^\/demos\//, /^\/api\//, /\.md$/, /\.sh$/],
+            navigateFallbackDenylist: [/^\/demos\//, /^\/api\//, /\.md$/, /\.sh$/, /\.txt$/],
             maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
           },
         }),

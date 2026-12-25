@@ -1,0 +1,23 @@
+# AntLua
+
+> ANTLR4 (.g4) grammar interpreter paired with a fuel-metered Lua 5.4 VM in Rust, WASM, PWA, CLI, and MCP for agent-driven structural analysis and validated source rewriting.
+
+## Main Pages
+
+- [AntLua Workbench](https://antlua.cognotik.com/): Interactive local-first ANTLR4 + Lua 5.4 browser studio powered by WebAssembly.
+- [AntLua Overview](https://tools.cognotik.com/antlua/): Standalone tool overview and summary on Cognotik Tools.
+- [CLI Installer](https://antlua.cognotik.com/install.sh): Shell installer for the native AntLua CLI and MCP server.
+
+## Documentation
+
+- [Onboarding Guide](https://antlua.cognotik.com/onboarding.md): Getting started with AntLua grammars, Lua transforms, and workflows.
+- [CLI Reference](https://antlua.cognotik.com/cli.md): Command-line usage, subcommands, and MCP server options.
+- [Data Model](https://antlua.cognotik.com/model.md): Parse trees, CST/AST bindings, and Lua runtime model.
+- [Format Specification](https://antlua.cognotik.com/format.md): Grammar, script, and output format specifications.
+- [Architecture](https://antlua.cognotik.com/architecture.md): Rust core, WASM compilation, and execution pipeline.
+- [Security Model](https://antlua.cognotik.com/security.md): Fuel metering, deterministic sandboxing, and safety guarantees.
+
+## Related
+
+- [Cognotik Tools Hub](https://tools.cognotik.com/): Directory of all Cognotik open-source browser tools.
+- [Source Repository](https://github.com/SimiaCryptus/Tools/tree/main/tools/antlua): Source code for AntLua.

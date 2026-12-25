@@ -1,0 +1,27 @@
+# AntLua — Agent Guide
+
+> ANTLR4 (.g4) grammar interpreter paired with a fuel-metered Lua 5.4 VM in Rust, WASM, PWA, CLI, and MCP for agent-driven structural analysis and validated source rewriting.
+
+## Agent Onboarding
+
+- [Agent & Human Onboarding Guide (Markdown)](https://antlua.cognotik.com/onboarding.md): Canonical Discover -> Query -> Rewrite -> Verify loop, CLI install, MCP server setup, and Lua rewrite examples.
+- [Agent & Human Onboarding Guide (HTML)](https://antlua.cognotik.com/onboarding.html): Rendered HTML version of the onboarding guide.
+
+## Agent Entry Points
+
+- [Native CLI & MCP Installer](https://antlua.cognotik.com/install.sh): Install `antlua` (`curl -fsSL https://antlua.cognotik.com/install.sh | sh`); run `antlua prompt` for a compact LLM cheatsheet or `antlua mcp --workspace .` for stdio MCP.
+- [AntLua WASM Studio](https://antlua.cognotik.com/): Offline-capable browser studio for grammars, parse trees, and Lua scripts.
+
+## Documentation
+
+- [CLI, HTTP & MCP Reference](https://antlua.cognotik.com/cli.md): Subcommands (`describe`, `parse`, `query`, `run`, `builtins`, `prompt`, `serve`, `mcp`), flags, and exit codes.
+- [Data Model](https://antlua.cognotik.com/model.md): Lossless CST/parse-tree bindings and Lua runtime model.
+- [Format Specification](https://antlua.cognotik.com/format.md): Grammar, S-expression query, and output specifications.
+- [Architecture](https://antlua.cognotik.com/architecture.md): Rust workspace, WASM compilation, and execution pipeline.
+- [Security Model](https://antlua.cognotik.com/security.md): Fuel metering, deterministic sandboxing, and safety guarantees.
+
+## Related
+
+- [llms.txt](https://antlua.cognotik.com/llms.txt): Site discovery index for LLMs.
+- [Tool Overview](https://tools.cognotik.com/antlua/): Standalone overview on Cognotik Tools.
+- [Source Repository](https://github.com/SimiaCryptus/Tools/tree/main/tools/antlua): Source code for AntLua.
