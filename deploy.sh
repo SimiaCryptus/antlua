@@ -20,6 +20,16 @@ cd "$SCRIPT_DIR"
 if [[ "$INFRA" -eq 1 ]]; then
   terraform -chdir=terraform init -input=false
   terraform -chdir=terraform apply -auto-approve
+elif [[ -z "${S3_BUCKET:-}" && ! -d terraform/.terraform ]]; then
+  terraform -chdir=terraform init -input=false >/dev/null 2>&1 || true
+fi
+
+if [[ ! -d node_modules || package-lock.json -nt node_modules ]]; then
+  if [[ -f package-lock.json ]]; then
+    npm ci
+  else
+    npm install
+  fi
 fi
 
 if [[ "${SKIP_CHECK:-0}" != "1" ]]; then
