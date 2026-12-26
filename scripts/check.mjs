@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const failFast = args.includes('--fail-fast');
+const isWin = process.platform === 'win32';
+const npmCmd = isWin ? 'npm.cmd' : 'npm';
 
 const steps = [
   { name: 'rust-fmt', cmd: 'cargo', argv: ['fmt', '--all', '--', '--check'] },
@@ -18,10 +20,10 @@ const steps = [
   { name: 'rust-test', cmd: 'cargo', argv: ['test', '--workspace'] },
   { name: 'wasm-build', cmd: 'node', argv: ['scripts/build-wasm.mjs'] },
   { name: 'docs-render', cmd: 'node', argv: ['scripts/docs-render.mjs'] },
-  { name: 'web-typecheck', cmd: 'npm', argv: ['run', 'typecheck'] },
-  { name: 'wasm-parity-test', cmd: 'npm', argv: ['run', 'test'] },
-  { name: 'web-build-pwa', cmd: 'npm', argv: ['run', 'build'] },
-  { name: 'web-build-server', cmd: 'npm', argv: ['run', 'build:server'] },
+  { name: 'web-typecheck', cmd: npmCmd, argv: ['run', 'typecheck'] },
+  { name: 'wasm-parity-test', cmd: npmCmd, argv: ['run', 'test'] },
+  { name: 'web-build-pwa', cmd: npmCmd, argv: ['run', 'build'] },
+  { name: 'web-build-server', cmd: npmCmd, argv: ['run', 'build:server'] },
   {
     name: 'cli-release-build',
     cmd: 'cargo',
@@ -52,6 +54,7 @@ for (const step of steps) {
     cwd: root,
     stdio: 'inherit',
     env: step.env ?? process.env,
+    shell: isWin && step.cmd === npmCmd,
   });
   const ok = res.status === 0;
   results.push({ name: step.name, ok, status: res.status, ms: Date.now() - t0 });
